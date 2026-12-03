@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="OpenSave Logo">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#6D28D9" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <path
+    d="M256 116c15.5 0 28 12.5 28 28v132.7l46.2-46.2c10.9-10.9 28.7-10.9 39.6 0 10.9 10.9 10.9 28.7 0 39.6l-94 94c-10.9 10.9-28.7 10.9-39.6 0l-94-94c-10.9-10.9-10.9-28.7 0-39.6 10.9-10.9 28.7-10.9 39.6 0l46.2 46.2V144c0-15.5 12.5-28 28-28z"
+    fill="#FFFFFF"
+  />
+  <rect x="128" y="376" width="256" height="36" rx="18" fill="#FFFFFF" opacity="0.92" />
+</svg>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7B3FE4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="OpenSave" />
+  <title>OpenSave · 开源无水印视频保存工具</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Top Bar (Inspired by SaveVideo clean header) -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-name">OpenSave</span>
+        <span class="brand-pill">开源</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-help" class="icon-btn" type="button" title="使用帮助与平台说明" aria-label="使用帮助">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </button>
+        <button id="btn-cookies" class="icon-btn" type="button" title="Cookie 设置（应对风控）" aria-label="Cookie 设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+          </svg>
+          <span id="cookie-dot" class="status-dot hidden" aria-hidden="true"></span>
+        </button>
+        <button id="btn-menu" class="icon-btn" type="button" title="更多设置与手机访问" aria-label="菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scroll Area -->
+    <main class="main-content">
+      <!-- HOME TAB -->
+      <section id="view-home" class="view active" aria-label="首页">
+        <!-- SaveVideo-inspired Input Card -->
+        <div class="paste-card">
+          <div class="input-wrapper">
+            <textarea
+              id="link-input"
+              rows="2"
+              placeholder="输入或粘贴抖音 / 小红书 / 公众号分享链接..."
+              autocomplete="off"
+              spellcheck="false"
+            ></textarea>
+            <button id="btn-clear" class="clear-btn hidden" type="button" aria-label="清空输入">&times;</button>
+          </div>
+
+          <div id="extracted-hint" class="extracted-hint hidden">
+            <span class="extracted-tag">自动提取</span>
+            <span id="extracted-url-text" class="extracted-url"></span>
+          </div>
+
+          <div class="paste-actions">
+            <button id="btn-paste-primary" class="pill-btn pill-btn-outline" type="button">
+              <span id="btn-paste-label">黏贴</span>
+            </button>
+            <button id="btn-parse" class="pill-btn pill-btn-solid hidden" type="button">
+              <span class="btn-spinner hidden" id="parse-spinner"></span>
+              <span id="btn-parse-label">开始解析</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Open-Source Ad-Free Info Banner (replaces SaveVideo Pro ad block) -->
+        <div class="info-banner" id="info-banner">
+          <div class="info-banner-top">
+            <div class="info-banner-title">OpenSave 开源版 · 完全免费无广告</div>
+            <button id="btn-install-pwa" class="mini-pill hidden" type="button">添加到桌面</button>
+          </div>
+          <p class="info-banner-sub">直接粘贴抖音、小红书口令或公众号文章链接，自动解析无水印视频、图集与音频</p>
+          <div class="platform-chips">
+            <span class="chip chip-ok">抖音视频 / 图集 / 原声</span>
+            <span class="chip chip-ok">小红书视频 / 图集 / 实况</span>
+            <span class="chip chip-ok">微信公众号文章视频</span>
+            <button id="chip-channels-info" class="chip chip-note" type="button">微信视频号说明 &rsaquo;</button>
+          </div>
+        </div>
+
+        <!-- Error Alert Box -->
+        <div id="error-box" class="error-box hidden" role="alert">
+          <div class="error-title" id="error-title">解析失败</div>
+          <div class="error-hint" id="error-hint"></div>
+          <div class="error-actions hidden" id="error-cookie-cta">
+            <button type="button" class="link-action-btn" id="btn-open-cookie-from-err">去配置 Cookie</button>
+          </div>
+        </div>
+
+        <!-- Parsed Result Area -->
+        <div id="result-area" class="result-area hidden">
+          <!-- Multi-video switcher (e.g. WeChat article with multiple videos) -->
+          <div id="multi-item-tabs" class="multi-item-tabs hidden"></div>
+
+          <div class="media-card">
+            <div class="media-header">
+              <div class="thumb-wrap">
+                <img id="result-cover" alt="视频封面" class="thumb-img" />
+                <div id="result-cover-fallback" class="thumb-fallback hidden">视频</div>
+                <span id="result-duration" class="duration-badge hidden"></span>
+              </div>
+              <div class="media-meta">
+                <div class="meta-badges">
+                  <span id="result-platform" class="badge-platform">抖音</span>
+                  <span id="result-watermark" class="badge-clean">无水印</span>
+                </div>
+                <h2 id="result-title" class="media-title"></h2>
+                <div class="author-row">
+                  <img id="result-avatar" class="author-avatar hidden" alt="" />
+                  <span id="result-author" class="author-name"></span>
+                </div>
+                <div id="result-stats" class="stats-row hidden"></div>
+              </div>
+            </div>
+
+            <!-- Video & Audio Format Picker -->
+            <div id="formats-section" class="formats-section">
+              <div class="section-label-row">
+                <span class="section-label">选择画质或音频</span>
+                <button id="btn-retry-cookie" class="text-btn hidden" type="button">用 Cookie 重试</button>
+              </div>
+              <div id="formats-list" class="formats-list"></div>
+              <button id="btn-start-download" class="primary-download-btn" type="button">
+                保存到本地（下载）
+              </button>
+            </div>
+
+            <!-- Douyin Slides / Image Gallery -->
+            <div id="images-section" class="images-section hidden">
+              <div class="section-label-row">
+                <span class="section-label" id="images-count-label">图集图片</span>
+                <button id="btn-download-all-images" class="text-btn" type="button">全部下载</button>
+              </div>
+              <div id="images-grid" class="images-grid"></div>
+            </div>
+
+            <!-- Active Download Progress Banner inside result card -->
+            <div id="inline-progress" class="inline-progress hidden">
+              <div class="progress-head">
+                <span id="inline-progress-text">正在下载...</span>
+                <span id="inline-progress-pct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="inline-progress-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <div id="inline-progress-actions" class="inline-progress-actions hidden">
+                <a id="inline-save-device" class="action-chip action-chip-primary" href="#" download>保存到设备</a>
+                <button id="inline-play-btn" class="action-chip" type="button">立即播放</button>
+                <button id="inline-goto-downloads" class="action-chip" type="button">查看下载列表</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOWNLOADS TAB -->
+      <section id="view-downloads" class="view" aria-label="下载列表">
+        <div class="downloads-header">
+          <div>
+            <h1 class="downloads-title">已下载媒体</h1>
+            <p class="downloads-subtitle" id="downloads-summary">共 0 个文件</p>
+          </div>
+          <button id="btn-refresh-downloads" class="mini-pill" type="button">刷新</button>
+        </div>
+
+        <div class="filter-tabs" role="tablist">
+          <button class="filter-tab active" data-filter="all" type="button">全部</button>
+          <button class="filter-tab" data-filter="video" type="button">视频</button>
+          <button class="filter-tab" data-filter="audio" type="button">音频</button>
+          <button class="filter-tab" data-filter="image" type="button">图集</button>
+        </div>
+
+        <div id="downloads-list" class="downloads-list"></div>
+
+        <div id="downloads-empty" class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </div>
+          <p class="empty-title">还没有下载记录</p>
+          <p class="empty-sub">在首页粘贴抖音或微信公众号链接即可一键保存</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (Matching SaveVideo 2-tab style) -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button id="nav-home" class="nav-tab active" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 3.2L3 10.7a1 1 0 0 0 .64 1.77H5v7.53a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1v-7.53h1.36a1 1 0 0 0 .64-1.77L12 3.2z"/>
+        </svg>
+        <span>首页</span>
+      </button>
+      <button id="nav-downloads" class="nav-tab" type="button">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="nav-badge" class="nav-badge hidden">0</span>
+        </span>
+        <span>下载</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Cookie Manager -->
+  <div id="modal-cookies" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cookie-modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="cookie-modal-title">Cookie 管理（可选）</h3>
+        <button class="modal-close" type="button" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          大多数公开链接无需登录即可直接解析。若遇到抖音或公众号风控拦截，可在此粘贴浏览器导出的 Cookie（支持 <code>Cookie: ...</code> 请求头、<code>cookies.txt</code> 或 JSON）。Cookie 仅保存在你本机 <code>data/cookies.json</code> 中，绝不会上传到第三方。
+        </p>
+
+        <div class="cookie-tabs">
+          <button class="cookie-tab active" data-cookie-platform="douyin" type="button">抖音</button>
+          <button class="cookie-tab" data-cookie-platform="xiaohongshu" type="button">小红书</button>
+          <button class="cookie-tab" data-cookie-platform="wechat" type="button">微信</button>
+        </div>
+
+        <div id="cookie-status-bar" class="cookie-status-bar">未配置</div>
+
+        <textarea
+          id="cookie-textarea"
+          class="modal-textarea"
+          rows="5"
+          placeholder="粘贴浏览器导出的 Cookie 请求头、JSON 或 Netscape cookies.txt 内容..."
+        ></textarea>
+
+        <div class="modal-footer-btns">
+          <button id="btn-delete-cookie" class="btn-secondary hidden" type="button">清除已保存</button>
+          <button id="btn-save-cookie" class="btn-primary" type="button">保存 Cookie</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Help & WeChat Channels Guide -->
+  <div id="modal-help" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="help-modal-title">使用指南与平台说明</h3>
+        <button class="modal-close" type="button" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body help-body">
+        <div class="help-block">
+          <h4>1. 抖音视频 / 图集 / 原声（无水印）</h4>
+          <p>在抖音 App 点击作品右侧「分享」→「复制链接」，回到 OpenSave 点击「黏贴」即可。无需手动删除多余文字，软件会自动提取其中的 <code>v.douyin.com</code> 链接并去除水印。</p>
+        </div>
+        <div class="help-block">
+          <h4>2. 小红书视频 / 图集 / 实况图（无水印）</h4>
+          <p>在小红书 App 点右上角「分享」→「复制链接」（包含 <code>xhslink.com</code>），粘贴即可自动解析原画无水印视频、高清图集和 Live Photo 动态视频。如遇网页登录墙提示，可在「Cookie 设置 → 小红书」中导入浏览器登录后的 Cookie。</p>
+        </div>
+        <div class="help-block">
+          <h4>3. 微信公众号文章视频</h4>
+          <p>在微信打开公众号文章 → 点击右上角「···」→「复制链接」，粘贴到 OpenSave 即可自动识别文章内嵌的所有原生视频（支持多清晰度与 MP3 音轨提取）。</p>
+        </div>
+        <div class="help-block help-block-warn">
+          <h4>4. 关于「微信视频号」为什么不能纯粘贴链接下载？</h4>
+          <p>经调研确认，微信视频号存在两项硬性机制限制：</p>
+          <ul>
+            <li>视频号不提供可公开访问的外部网页链接，分享菜单中也没有“复制链接”入口；</li>
+            <li>视频号传输流采用了客户端专有分片加密（需内置 WASM 实时解密）。</li>
+          </ul>
+          <p>因此开源社区中的视频号工具（如 <code>wx_channels_download</code>）均需在电脑端安装本地 HTTPS 根证书代理来嗅探 PC 微信流量，这与零入侵的 Web/PWA 架构不同。本项目坚持安全、透明与合规原则，仅解析公开网页链接。</p>
+        </div>
+        <div class="help-block">
+          <h4>5. 版权与合理使用声明</h4>
+          <p>OpenSave 是开源工具，仅限用于个人离线收藏、学习与已获授权内容的备份，请尊重创作者版权，勿用于未经授权的二次分发或商业用途。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Menu / LAN Phone Access & System Info -->
+  <div id="modal-menu" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="menu-modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="menu-modal-title">关于 OpenSave &amp; 手机访问</h3>
+        <button class="modal-close" type="button" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body help-body">
+        <div class="help-block">
+          <h4>手机局域网直接打开（像原生 App 一样用）</h4>
+          <p>确保手机和当前电脑连接同一 Wi-Fi，在手机浏览器访问以下地址，然后选择浏览器菜单「添加到主屏幕」即可安装为 PWA 应用：</p>
+          <div id="lan-urls-list" class="lan-urls-list"></div>
+        </div>
+        <div class="help-block">
+          <h4>当前运行环境</h4>
+          <div id="env-status-list" class="env-status-list"></div>
+        </div>
+        <div class="help-block">
+          <h4>开源信息</h4>
+          <p>OpenSave Video · MIT License · 插件化解析架构，欢迎提交 PR 扩展更多国内/国际平台解析器。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Built-in Media Player -->
+  <div id="modal-player" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="player-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet modal-sheet-dark">
+      <div class="modal-header">
+        <h3 id="player-title" class="truncate">媒体预览</h3>
+        <button class="modal-close" type="button" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body player-body">
+        <video id="player-video" class="player-media hidden" controls playsinline></video>
+        <audio id="player-audio" class="player-audio hidden" controls></audio>
+        <img id="player-image" class="player-image hidden" alt="图片预览" />
+        <div class="player-footer">
+          <a id="player-download-link" class="btn-primary" href="#" download>保存到设备</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

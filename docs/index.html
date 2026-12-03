@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7B3FE4" />
+  <title>OpenSave Video · 开源无水印视频保存工具</title>
+  <meta name="description" content="开源免费、无广告的抖音/小红书无水印与微信公众号视频保存工具，支持安卓原生 APK、iPhone/电脑 PWA 与 Docker 自部署。" />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f0f1f7;
+      --text: #151720;
+      --text-sub: #595e70;
+      --text-muted: #8a90a2;
+      --purple: #7b3fe4;
+      --purple-dark: #5f27c8;
+      --purple-soft: #f2ebff;
+      --green: #15803d;
+      --green-soft: #eafaf0;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --border: #e5e7f0;
+      --radius-xl: 22px;
+      --radius-md: 12px;
+      --shadow: 0 10px 30px rgba(21, 23, 32, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    .hidden { display: none !important; }
+
+    /* WeChat In-App Browser Guide Overlay */
+    .wechat-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 17, 26, 0.88);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .wechat-arrow {
+      font-size: 38px;
+      line-height: 1;
+      margin-right: 10px;
+      animation: bounceUp 1.2s ease-in-out infinite;
+    }
+    @keyframes bounceUp {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .wechat-tip-card {
+      margin-top: 12px;
+      max-width: 340px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 18px 20px;
+      text-align: left;
+    }
+    .wechat-tip-card h3 { margin: 0 0 8px; font-size: 17px; }
+    .wechat-tip-card p { margin: 6px 0; font-size: 13.5px; color: rgba(255,255,255,0.9); }
+    .wechat-close-btn {
+      margin-top: 14px;
+      border: 1px solid rgba(255,255,255,0.45);
+      background: transparent;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 54px;
+    }
+
+    .hero {
+      background: linear-gradient(155deg, #ffffff 0%, #f6f1ff 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .logo-box {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px rgba(123, 63, 228, 0.28);
+    }
+    .logo-box svg { width: 38px; height: 38px; }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-purple { background: var(--purple-soft); color: var(--purple-dark); }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); }
+
+    .hero h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+    .hero-sub {
+      margin: 0 auto 18px;
+      max-width: 500px;
+      font-size: 14.5px;
+      color: var(--text-sub);
+    }
+    .device-banner {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid rgba(123, 63, 228, 0.25);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--purple-dark);
+      font-weight: 600;
+    }
+
+    .card {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-highlight {
+      border: 2px solid var(--purple);
+      box-shadow: 0 12px 28px rgba(123, 63, 228, 0.12);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .rec-tag {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--purple);
+      color: #fff;
+    }
+    .card-desc {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 10px; }
+    .dl-channel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dl-channel:hover {
+      border-color: var(--purple);
+      box-shadow: 0 4px 14px rgba(123, 63, 228, 0.08);
+    }
+    .dl-channel-primary {
+      background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(123, 63, 228, 0.25);
+    }
+    .dl-channel-primary:hover { filter: brightness(1.04); border-color: transparent; }
+    .dl-channel-left { display: flex; flex-direction: column; text-align: left; }
+    .dl-channel-name { font-size: 15px; font-weight: 700; }
+    .dl-channel-meta { font-size: 12px; opacity: 0.86; margin-top: 2px; }
+    .dl-channel-badge {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+    }
+    .dl-channel-primary .dl-channel-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .step-item {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+    .step-num {
+      display: inline-flex;
+      width: 22px;
+      height: 22px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--purple);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .step-item strong { display: block; color: var(--text); margin-bottom: 2px; font-size: 13px; }
+
+    .code-box {
+      background: #171923;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-x: auto;
+    }
+    .copy-code-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .feature-item {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+    .feature-item strong { display: block; color: var(--text); margin-bottom: 3px; }
+
+    .footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .footer a { color: var(--purple-dark); text-decoration: none; font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(21, 23, 32, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 120;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <!-- WeChat In-App Browser Auto Guide -->
+  <div id="wechat-mask" class="wechat-mask hidden" role="dialog" aria-label="微信浏览器提示">
+    <div class="wechat-arrow">↗</div>
+    <div class="wechat-tip-card">
+      <h3>微信内无法直接下载 APK</h3>
+      <p>1. 点击屏幕右上角 <strong>「···」</strong> 按钮</p>
+      <p>2. 选择 <strong>「在默认浏览器中打开」</strong></p>
+      <p>3. 即可通过蓝奏云或 GitHub 高速下载安装</p>
+      <button id="btn-close-wechat" class="wechat-close-btn" type="button">我知道了，先看介绍</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="hero">
+      <div class="logo-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12"></path>
+          <polyline points="7 11 12 16 17 11"></polyline>
+          <line x1="5" y1="20" x2="19" y2="20"></line>
+        </svg>
+      </div>
+      <div class="badge-row">
+        <span class="pill pill-purple">v1.0.0 正式版</span>
+        <span class="pill pill-green">100% 开源免费 · 无广告</span>
+        <span class="pill pill-blue">MIT License</span>
+      </div>
+      <h1>OpenSave Video</h1>
+      <p class="hero-sub">
+        复制分享链接即可保存抖音、小红书无水印高清视频/图集/实况图，以及微信公众号文章视频。零广告、零付费墙、纯本地直连。
+      </p>
+      <div id="device-banner" class="device-banner">OpenSave 开源视频保存工具</div>
+    </section>
+
+    <!-- Android APK Download -->
+    <section id="card-android" class="card">
+      <div class="card-head">
+        <h2 class="card-title">🤖 安卓手机下载（纯本地 APK）</h2>
+        <span id="rec-android" class="rec-tag hidden">推荐当前设备</span>
+      </div>
+      <p class="card-desc">
+        纯手机端本地解析与 6 线程加速下载，不依赖任何中转服务器，保存后直接进入手机系统相册。支持在抖音 / 小红书点「分享 → OpenSave」直达！
+      </p>
+      <div class="btn-stack">
+        <a id="link-lanzou" class="dl-channel dl-channel-primary" href="https://github.com/maxudong916/opensave-video/releases/latest" target="_blank" rel="noopener">
+          <div class="dl-channel-left">
+            <span class="dl-channel-name" id="lanzou-title">国内高速下载（蓝奏云直链）</span>
+            <span class="dl-channel-meta" id="lanzou-meta">免登录不限速 · OpenSave-v1.0.0.apk</span>
+          </div>
+          <span class="dl-channel-badge">极速</span>
+        </a>
+
+        <a id="link-github-release" class="dl-channel" href="https://github.com/maxudong916/opensave-video/releases/latest" target="_blank" rel="noopener">
+          <div class="dl-channel-left">
+            <span class="dl-channel-name">GitHub Releases 官方开源源</span>
+            <span class="dl-channel-meta">由 GitHub Actions 云端自动编译签名发布，附 SHA256 校验值</span>
+          </div>
+          <span class="dl-channel-badge">官方</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- iPhone / Desktop Self-Host PWA -->
+    <section id="card-ios" class="card">
+      <div class="card-head">
+        <h2 class="card-title">🍎 苹果 iPhone / 电脑浏览器（Web &amp; PWA）</h2>
+        <span id="rec-ios" class="rec-tag hidden">推荐当前设备</span>
+      </div>
+      <p class="card-desc">
+        iPhone 与电脑用户可运行本项目自带的 Web / PWA 网页版（电脑或 NAS 一行命令启动，手机同 Wi-Fi 打开并「添加到主屏幕」即可全屏使用）：
+      </p>
+      <div class="code-box">
+        <code id="docker-cmd">git clone https://github.com/maxudong916/opensave-video.git &amp;&amp; cd opensave-video &amp;&amp; docker compose up -d</code>
+        <button id="btn-copy-docker" class="copy-code-btn" type="button">复制</button>
+      </div>
+      <div class="steps-grid">
+        <div class="step-item">
+          <span class="step-num">1</span>
+          <strong>启动本地/Docker 服务</strong>
+          电脑执行 <code>npm start</code> 或 <code>docker compose up -d</code>
+        </div>
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <strong>Safari 打开局域网地址</strong>
+          手机同 Wi-Fi 打开终端提示的局域网地址
+        </div>
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <strong>添加到主屏幕</strong>
+          点击 Safari 底部「分享 → 添加到主屏幕」即可像 App 一样使用
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">✨ 核心特性</h2>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <strong>抖音无水印 + 多清晰度</strong>
+          自动识别整段分享文案，提取 1080P/720P/540P 无水印视频、图集原图和原声音乐。
+        </div>
+        <div class="feature-item">
+          <strong>小红书视频 / 图集 / 实况图</strong>
+          支持 xhslink 短链与笔记链接，自动提取原画无水印视频、高清图集与 Live Photo。
+        </div>
+        <div class="feature-item">
+          <strong>微信公众号文章视频</strong>
+          粘贴公众号文章链接，自动解析文章内嵌的单个或多个高清视频。
+        </div>
+      </div>
+    </section>
+
+    <!-- Open Source Repo -->
+    <section id="card-desktop" class="card">
+      <div class="card-head">
+        <h2 class="card-title">⭐ 开源仓库与贡献</h2>
+        <span id="rec-desktop" class="rec-tag hidden">开源主页</span>
+      </div>
+      <p class="card-desc">
+        由 <strong>mark</strong> 开源维护，所有前后端及 Android 客户端代码全部公开透明，欢迎 Star、提 Issue 或提交新的平台解析插件！
+      </p>
+      <div class="btn-stack">
+        <a class="dl-channel" href="https://github.com/maxudong916/opensave-video" target="_blank" rel="noopener">
+          <div class="dl-channel-left">
+            <span class="dl-channel-name">GitHub 开源主仓库（maxudong916/opensave-video）</span>
+            <span class="dl-channel-meta">查看源码 · 查阅中文/英文文档 · 提交反馈与建议</span>
+          </div>
+          <span class="dl-channel-badge">GitHub</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>OpenSave Video · Copyright &copy; 2026 mark (maxudong916) · MIT License</p>
+      <p>仅供个人学习、离线收藏与已获授权内容备份，请尊重原创作者版权。</p>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+    /**
+     * 蓝奏云配置区：拿到 GitHub Releases 编译好的 APK 并上传蓝奏云后，
+     * 只需把你的蓝奏云公开分享链接填进下面 lanzouApkUrl 引号内即可！
+     * 未填写时会自动指向 GitHub Releases 官方下载页。
+     */
+    const RELEASE_CONFIG = {
+      githubReleaseUrl: 'https://github.com/maxudong916/opensave-video/releases/latest',
+      lanzouApkUrl: '',
+      lanzouPassword: '',
+    };
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+    }
+
+    // Wire Lanzou / GitHub Release button
+    const lanzouEl = document.getElementById('link-lanzou');
+    if (RELEASE_CONFIG.lanzouApkUrl) {
+      lanzouEl.href = RELEASE_CONFIG.lanzouApkUrl;
+      if (RELEASE_CONFIG.lanzouPassword) {
+        document.getElementById('lanzou-meta').textContent =
+          `蓝奏云高速直链 · 密码：${RELEASE_CONFIG.lanzouPassword} · OpenSave-v1.0.0.apk`;
+      }
+    } else {
+      lanzouEl.href = RELEASE_CONFIG.githubReleaseUrl;
+      document.getElementById('lanzou-title').textContent = '下载安卓安装包（OpenSave-v1.0.0.apk）';
+      document.getElementById('lanzou-meta').textContent = 'GitHub Releases 官方发布 · 蓝奏云分流链接配置后自动切换';
+    }
+
+    // Auto-detect platform
+    const ua = navigator.userAgent || '';
+    const isWechat = /MicroMessenger/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+
+    const banner = document.getElementById('device-banner');
+    if (isWechat) {
+      document.getElementById('wechat-mask').classList.remove('hidden');
+      banner.textContent = '检测到微信打开 · 请点击右上角「···」在浏览器打开下载';
+      document.getElementById('card-android').classList.add('card-highlight');
+      document.getElementById('rec-android').classList.remove('hidden');
+    } else if (isAndroid) {
+      banner.textContent = '已识别 Android 设备 · 推荐直接下载下方 APK 安装包';
+      document.getElementById('card-android').classList.add('card-highlight');
+      document.getElementById('rec-android').classList.remove('hidden');
+    } else if (isIos) {
+      banner.textContent = '已识别 iPhone · 推荐使用免安装 Web / PWA 方式';
+      document.getElementById('card-ios').classList.add('card-highlight');
+      document.getElementById('rec-ios').classList.remove('hidden');
+    } else {
+      banner.textContent = '开源免费 · 支持安卓 APK、iPhone PWA 与 Docker 自部署';
+      document.getElementById('card-desktop').classList.add('card-highlight');
+      document.getElementById('rec-desktop').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-close-wechat').addEventListener('click', () => {
+      document.getElementById('wechat-mask').classList.add('hidden');
+    });
+
+    document.getElementById('btn-copy-docker').addEventListener('click', async () => {
+      const txt = document.getElementById('docker-cmd').textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('已复制 Docker 启动命令');
+      } catch {
+        showToast('请手动选中复制');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+node_modules/
+data/
+downloads/
+release-dist/
+.env
+.DS_Store
+Thumbs.db
+*.log
+coverage/
+
+# Android build outputs & signing keys
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.jks
+*.keystore

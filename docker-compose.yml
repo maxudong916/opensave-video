@@ -1,0 +1,15 @@
+services:
+  opensave-video:
+    build: .
+    container_name: opensave-video
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=3000
+      - REQUEST_TIMEOUT_MS=20000
+      - MAX_HISTORY_ITEMS=200
+    volumes:
+      - ./data:/app/data
+      - ./downloads:/app/downloads

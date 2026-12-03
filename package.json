@@ -1,0 +1,43 @@
+{
+  "name": "opensave-video",
+  "version": "1.0.0",
+  "description": "开源无广告、仿 SaveVideo 移动端体验的视频保存工具（Web/PWA + Android APK），支持抖音、小红书无水印视频/图集/实况图与微信公众号文章视频解析下载。",
+  "author": "mark <maxudong916@users.noreply.github.com>",
+  "homepage": "https://maxudong916.github.io/opensave-video/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maxudong916/opensave-video.git"
+  },
+  "bugs": {
+    "url": "https://github.com/maxudong916/opensave-video/issues"
+  },
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js",
+    "lint:check": "node --check src/server.js src/app.js src/config.js src/routes/api.js src/extractors/index.js src/extractors/douyin.js src/extractors/xiaohongshu.js src/extractors/wechatMp.js src/services/downloadManager.js src/services/cookieStore.js src/services/urlExtractor.js public/app.js"
+  },
+  "keywords": [
+    "video-downloader",
+    "douyin",
+    "xiaohongshu",
+    "wechat",
+    "android-apk",
+    "pwa",
+    "open-source",
+    "no-watermark",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}

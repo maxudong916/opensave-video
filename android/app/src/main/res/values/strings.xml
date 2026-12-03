@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenSave</string>
+    <string name="hint_paste_link">输入或粘贴抖音 / 小红书 / 公众号分享链接...</string>
+    <string name="btn_paste">黏贴</string>
+    <string name="btn_parse">开始解析</string>
+    <string name="tab_home">首页</string>
+    <string name="tab_downloads">下载</string>
+</resources>
