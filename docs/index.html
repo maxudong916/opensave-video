@@ -469,8 +469,8 @@
      */
     const RELEASE_CONFIG = {
       githubReleaseUrl: 'https://github.com/maxudong916/opensave-video/releases/latest',
-      lanzouApkUrl: '',
-      lanzouPassword: '',
+      lanzouApkUrl: 'https://wwbgo.lanzoub.com/iKCjW4ibpy1e',
+      lanzouPassword: '8wat',
     };
 
     const toastEl = document.getElementById('toast');
@@ -488,7 +488,11 @@
       lanzouEl.href = RELEASE_CONFIG.lanzouApkUrl;
       if (RELEASE_CONFIG.lanzouPassword) {
         document.getElementById('lanzou-meta').textContent =
-          `蓝奏云高速直链 · 密码：${RELEASE_CONFIG.lanzouPassword} · OpenSave-v1.0.0.apk`;
+          `蓝奏云高速直链 · 提取码：${RELEASE_CONFIG.lanzouPassword}（点击自动复制）· OpenSave-v1.0.2.apk (1.56 MB)`;
+        lanzouEl.addEventListener('click', () => {
+          navigator.clipboard?.writeText(RELEASE_CONFIG.lanzouPassword).catch(() => {});
+          showToast(`已自动复制蓝奏云提取码：${RELEASE_CONFIG.lanzouPassword}`);
+        });
       }
     } else {
       lanzouEl.href = RELEASE_CONFIG.githubReleaseUrl;
