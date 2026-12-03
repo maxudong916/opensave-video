@@ -5,7 +5,7 @@ import {
   normalizeMediaUrl,
 } from './base.js';
 
-const XHS_HOST_RE = /(^|\.)(xiaohongshu\.com|xhslink\.com)$/i;
+const XHS_HOST_RE = /(^|\.)(xiaohongshu\.com|xhslink\.com|xhslink\.cn)$/i;
 const XHS_VIDEO_CDN = 'https://sns-video-bd.xhscdn.com';
 
 export function extractNoteIdFromUrl(urlStr) {
@@ -402,16 +402,26 @@ export const xiaohongshuExtractor = {
       Referer: 'https://www.xiaohongshu.com/',
     };
 
-    // Step 1: Follow short link (xhslink.com) to obtain full URL including xsec_token & noteId
+    // Step 1: Follow short link (xhslink.cn / xhslink.com) using Mobile UA FIRST
+    // (Desktop UA triggers Xiaohongshu's /login redirect wall, whereas Mobile UA renders SSR __INITIAL_STATE__ cleanly!)
     let resolvedUrl = url;
     let initialHtml = '';
     try {
-      const initHeaders = preferCookie && userCookie ? { ...desktopHeaders, Cookie: userCookie } : desktopHeaders;
+      const initHeaders = preferCookie && userCookie ? { ...mobileHeaders, Cookie: userCookie } : mobileHeaders;
       const { response, finalUrl } = await safeFetch(url, {
         headers: initHeaders,
         fetchImpl,
       });
       resolvedUrl = finalUrl || url;
+      // If redirected to /login?redirectPath=..., recover the real target URL (preserving xsec_token)
+      try {
+        const parsedFinal = new URL(resolvedUrl);
+        if (parsedFinal.pathname.startsWith('/login') && parsedFinal.searchParams.get('redirectPath')) {
+          resolvedUrl = parsedFinal.searchParams.get('redirectPath').replace(/^http:\/\//i, 'https://');
+        }
+      } catch {
+        // Keep resolvedUrl as-is
+      }
       const ct = response.headers.get('content-type') || '';
       if (response.ok && ct.includes('text/html')) {
         initialHtml = await response.text();

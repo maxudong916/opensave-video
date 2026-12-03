@@ -15,7 +15,7 @@ export function extractUrlFromText(rawInput) {
   if (!matches || matches.length === 0) {
     // Also handle domain without scheme like "v.douyin.com/xxxxx/"
     const bareMatch = trimmed.match(
-      /\b((?:v\.douyin\.com|(?:www\.|m\.)?(?:douyin|iesdouyin)\.com|xhslink\.com|(?:www\.)?xiaohongshu\.com|mp\.weixin\.qq\.com|channels\.weixin\.qq\.com)\/[^\s<>"'`\u4e00-\u9fa5]+)/i
+      /\b((?:v\.douyin\.com|(?:www\.|m\.)?(?:douyin|iesdouyin)\.com|xhslink\.(?:com|cn)|(?:www\.)?xiaohongshu\.com|mp\.weixin\.qq\.com|channels\.weixin\.qq\.com)\/[^\s<>"'`\u4e00-\u9fa5]+)/i
     );
     if (bareMatch) {
       const cleaned = `https://${bareMatch[1].replace(TRAILING_PUNCTUATION, '')}`;
@@ -41,7 +41,7 @@ export function extractUrlFromText(rawInput) {
 
   // Prefer known supported domains when multiple URLs appear in share text
   const preferred = cleanedUrls.find((u) =>
-    /(douyin\.com|iesdouyin\.com|xiaohongshu\.com|xhslink\.com|mp\.weixin\.qq\.com|channels\.weixin\.qq\.com|finder\.video\.qq\.com)/i.test(u)
+    /(douyin\.com|iesdouyin\.com|xiaohongshu\.com|xhslink\.(?:com|cn)|mp\.weixin\.qq\.com|channels\.weixin\.qq\.com|finder\.video\.qq\.com)/i.test(u)
   );
 
   const selected = preferred || cleanedUrls[0];

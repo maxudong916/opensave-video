@@ -47,7 +47,7 @@ class MediaParsers(private val cookiePrefs: CookiePrefs) {
         val host = runCatching { URI(url).host.orEmpty().lowercase() }.getOrDefault("")
         return when {
             host.endsWith("douyin.com") || host.endsWith("iesdouyin.com") -> parseDouyin(url)
-            host.endsWith("xiaohongshu.com") || host.endsWith("xhslink.com") -> parseXiaohongshu(url)
+            host.endsWith("xiaohongshu.com") || host.endsWith("xhslink.com") || host.endsWith("xhslink.cn") -> parseXiaohongshu(url)
             host == "mp.weixin.qq.com" -> parseWechatMp(url)
             host.endsWith("channels.weixin.qq.com") || host.endsWith("finder.video.qq.com") ->
                 throw ExtractorException(
@@ -297,10 +297,13 @@ class MediaParsers(private val cookiePrefs: CookiePrefs) {
             if (userCookie.isNotBlank()) put("Cookie", userCookie)
         }
 
-        val (resolvedUrl, initialHtml) = fetchText(url, desktopHeaders)
+        // Mobile UA first: Desktop UA hits Xiaohongshu's /login redirect wall,
+        // while Mobile UA loads discovery/item SSR __INITIAL_STATE__ without login.
+        val (rawResolvedUrl, initialHtml) = fetchText(url, mobileHeaders)
+        val resolvedUrl = recoverXhsRedirectPath(rawResolvedUrl)
         val noteId = extractXhsNoteId(resolvedUrl) ?: extractXhsNoteId(url)
 
-        parseXhsHtml(initialHtml, noteId, resolvedUrl, desktopHeaders)?.let { return listOf(it) }
+        parseXhsHtml(initialHtml, noteId, resolvedUrl, mobileHeaders)?.let { return listOf(it) }
 
         val query = runCatching { URI(resolvedUrl).rawQuery }.getOrNull()
         val qs = if (!query.isNullOrBlank()) "?$query" else ""
@@ -324,6 +327,14 @@ class MediaParsers(private val cookiePrefs: CookiePrefs) {
             "请复制 App 完整分享短链（含 xhslink.com），或在右上角「Cookie」导入小红书浏览器 Cookie 后重试。",
             suggestCookie = true
         )
+    }
+
+    private fun recoverXhsRedirectPath(url: String): String {
+        if (!url.contains("/login")) return url
+        val m = Regex("[?&]redirectPath=([^&]+)").find(url)?.groupValues?.getOrNull(1) ?: return url
+        return runCatching {
+            java.net.URLDecoder.decode(m, "UTF-8").replace(Regex("^http://", RegexOption.IGNORE_CASE), "https://")
+        }.getOrDefault(url)
     }
 
     private fun extractXhsNoteId(url: String): String? {

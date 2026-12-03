@@ -3,11 +3,11 @@ package com.opensave.video.parser
 object UrlExtractor {
     private val urlRegex = Regex("https?://[^\\s<>\"'`\\u4e00-\\u9fa5\\u3000-\\u303f\\uff00-\\uffef]+", RegexOption.IGNORE_CASE)
     private val bareRegex = Regex(
-        "\\b((?:v\\.douyin\\.com|(?:www\\.|m\\.)?(?:douyin|iesdouyin)\\.com|xhslink\\.com|(?:www\\.)?xiaohongshu\\.com|mp\\.weixin\\.qq\\.com|channels\\.weixin\\.qq\\.com)/[^\\s<>\"'`\\u4e00-\\u9fa5]+)",
+        "\\b((?:v\\.douyin\\.com|(?:www\\.|m\\.)?(?:douyin|iesdouyin)\\.com|xhslink\\.(?:com|cn)|(?:www\\.)?xiaohongshu\\.com|mp\\.weixin\\.qq\\.com|channels\\.weixin\\.qq\\.com)/[^\\s<>\"'`\\u4e00-\\u9fa5]+)",
         RegexOption.IGNORE_CASE
     )
     private val trailingPunctuation = Regex("[.,;:!?)}\\]>'\"，。！？；：、】）》」』]+$")
-    private val preferredHost = Regex("(douyin\\.com|iesdouyin\\.com|xiaohongshu\\.com|xhslink\\.com|mp\\.weixin\\.qq\\.com|channels\\.weixin\\.qq\\.com|finder\\.video\\.qq\\.com)", RegexOption.IGNORE_CASE)
+    private val preferredHost = Regex("(douyin\\.com|iesdouyin\\.com|xiaohongshu\\.com|xhslink\\.(?:com|cn)|mp\\.weixin\\.qq\\.com|channels\\.weixin\\.qq\\.com|finder\\.video\\.qq\\.com)", RegexOption.IGNORE_CASE)
 
     fun extract(rawInput: String): String? {
         val trimmed = rawInput.trim()
